@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
-import { birds as staticBirds } from '@/lib/data/birds';
+import { birdsStore } from '@/lib/store/birdsStore';
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'dev-secret';
-let birdsStore = [...staticBirds];
 
 function checkAuth(request: Request): boolean {
   const url = new URL(request.url);
@@ -21,13 +20,15 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   if (!checkAuth(request)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await params;
   const body = await request.json();
-  birdsStore = birdsStore.map(b => b.id === id ? { ...b, ...body } : b);
+  const idx = birdsStore.findIndex(b => b.id === id);
+  if (idx !== -1) birdsStore[idx] = { ...birdsStore[idx], ...body };
   return NextResponse.json(body);
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!checkAuth(request)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await params;
-  birdsStore = birdsStore.filter(b => b.id !== id);
+  const idx = birdsStore.findIndex(b => b.id === id);
+  if (idx !== -1) birdsStore.splice(idx, 1);
   return NextResponse.json({ success: true });
 }

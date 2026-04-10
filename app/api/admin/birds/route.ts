@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
-import { birds as staticBirds } from '@/lib/data/birds';
+import { birdsStore } from '@/lib/store/birdsStore';
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'dev-secret';
-
-let birdsStore = [...staticBirds];
 
 function checkAuth(request: Request): boolean {
   const url = new URL(request.url);
